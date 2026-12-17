@@ -2,17 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\OrderCreatedEvent;
+use App\Http\Requests\StoreOrderRequest;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
-use App\Jobs\ProcessOrderNotification;
+use App\Models\Order;
+use App\Http\Resources\OrderResource;
 
 class OrderController extends Controller
 {
+    public function __construct(protected OrderService $orderService)
+    {
+
+    }
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
+        return OrderResource::collection(Order::get());
     }
 
     /**
@@ -20,18 +28,23 @@ class OrderController extends Controller
      */
     public function create()
     {
-        //
+
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreOrderRequest $request)
     {
-        ProcessOrderNotification::dispatch([
-            "id" => 1234,
+        $data = $request->validated();
+        $order = $this->orderService->create($data);
+
+        OrderCreatedEvent::dispatch([
+            "id" => $order->id,
             "description" => "Test Order",
-        ])->onQueue("notifications_queue");
+        ]);
+
+        return response()->json(["success" => "created"], 201);
     }
 
     /**

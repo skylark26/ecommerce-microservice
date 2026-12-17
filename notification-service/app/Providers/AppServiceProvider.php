@@ -21,4 +21,10 @@ class AppServiceProvider extends ServiceProvider
     {
         //
     }
+
+    protected $listen = [
+        \App\Events\OrderCreatedEvent::class => [
+            \App\Listeners\SendOrderNotification::class,
+        ],
+    ];
 }
